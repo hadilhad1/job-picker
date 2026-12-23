@@ -1,6 +1,7 @@
 import json
 import os
 import re
+import urllib.error
 import urllib.parse
 import urllib.request
 
@@ -24,8 +25,11 @@ def search(role, place):
     if place:
         params["where"] = place
     url = "https://api.adzuna.com/v1/api/jobs/in/search/1?" + urllib.parse.urlencode(params)
-    with urllib.request.urlopen(url, timeout=30) as r:
-        return json.load(r)["results"]
+    try:
+        with urllib.request.urlopen(url, timeout=30) as r:
+            return json.load(r)["results"]
+    except urllib.error.HTTPError as e:
+        raise SystemExit(f"Adzuna error {e.code}: {e.read().decode()[:500]}")
 
 
 def suitable(job):
