@@ -1,0 +1,26 @@
+name: Daily jobs to Slack
+
+on:
+  schedule:
+    - cron: "37 3 * * *"   # 03:37 UTC = 9:07 AM IST
+  workflow_dispatch:
+
+permissions:
+  contents: write          # to save the list of jobs already sent
+
+jobs:
+  send:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 jobs.py
+        env:
+          SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
+          ADZUNA_APP_ID: ${{ secrets.ADZUNA_APP_ID }}
+          ADZUNA_APP_KEY: ${{ secrets.ADZUNA_APP_KEY }}
+      - name: Remember sent jobs
+        run: |
+          git config user.name "github-actions"
+          git config user.email "github-actions@users.noreply.github.com"
+          git add seen_jobs.json
+          git diff --cached --quiet || (git commit -m "Update sent jobs" && git pull --rebase && git push)
